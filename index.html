@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CodeQuest – Apprends à coder</title>
+<meta name="theme-color" content="#6d4aff"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#0f0b2a;--card:#1b1646;--c2:#271f63;--tx:#f2f0ff;--mu:#a9a3d6;--pr:#6d4aff;--ac:#2ee6a6;--go:#ffd24a;--er:#ff5d7a}
+*{box-sizing:border-box;margin:0}body{font-family:system-ui,Segoe UI,Roboto,sans-serif;background:radial-gradient(circle at 20% 0,#2a1f78,var(--bg) 55%);color:var(--tx);min-height:100vh;padding-bottom:84px}
+header{padding:calc(14px + env(safe-area-inset-top)) 18px 10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:22px}.logo b{color:var(--ac)}.sp{flex:1}
+.xp{background:var(--card);padding:6px 12px;border-radius:99px;font-size:13px;font-weight:700;color:var(--go)}
+main{max-width:900px;margin:auto;padding:8px 16px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#150f3b;display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom));border-top:1px solid #3a2f8a;z-index:9}
+nav button{background:none;border:0;color:var(--mu);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 8px;border-radius:10px;cursor:pointer}nav button span{font-size:20px}nav button.on{color:var(--ac);background:var(--c2)}
+h1{font-size:28px;margin:10px 0}h2{margin:8px 0}p{line-height:1.55;color:#ddd9ff;margin:8px 0}
+.hero{background:linear-gradient(135deg,var(--pr),#b04aff);border-radius:22px;padding:22px;margin:8px 0 16px}.hero p{color:#fff}
+.bar{height:10px;background:#0006;border-radius:9px;overflow:hidden;margin-top:12px}.bar i{display:block;height:100%;background:var(--ac);width:0;transition:.5s}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.card{background:var(--card);border-radius:18px;padding:16px;border:1px solid #3a2f8a;cursor:pointer;transition:.2s}.card:hover{transform:translateY(-3px);border-color:var(--pr)}
+.card .n{display:inline-block;background:var(--pr);border-radius:10px;padding:2px 9px;font-size:12px;font-weight:700}.card.done{border-color:var(--ac)}.card.done .n{background:var(--ac);color:#000}
+.btn{background:var(--pr);color:#fff;border:0;padding:12px 20px;border-radius:14px;font-weight:700;font-size:15px;cursor:pointer;margin:4px 4px 4px 0}.btn.g{background:var(--ac);color:#06241a}.btn.o{background:var(--c2)}
+pre,textarea{background:#090620;color:#d7ffee;border-radius:14px;padding:14px;font:13px/1.5 ui-monospace,Consolas,monospace;overflow:auto;width:100%;border:1px solid #3a2f8a}
+textarea{min-height:200px;resize:vertical}iframe{width:100%;height:280px;border:0;border-radius:14px;background:#fff;margin-top:8px}
+.opt{display:block;width:100%;text-align:left;background:var(--card);color:var(--tx);border:2px solid #3a2f8a;border-radius:14px;padding:13px;margin:8px 0;font-size:15px;cursor:pointer}.opt.ok{border-color:var(--ac);background:#0b4a38}.opt.ko{border-color:var(--er);background:#4a1226}
+.msg{padding:10px 14px;border-radius:12px;margin:8px 0;font-weight:600}.msg.ok{background:#0b4a38}.msg.ko{background:#4a1226}
+.code{background:#090620;border-radius:12px;padding:6px 12px;margin:5px 0;font:13px ui-monospace,monospace;cursor:pointer;border:2px solid transparent;white-space:pre-wrap;color:#d7ffee}.code:hover{border-color:var(--pr)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.tag{color:var(--go);font-weight:700}
+.install{display:none}
+</style></head><body>
+<header><div class="logo">&lt;/&gt; Code<b>Quest</b></div><div class="sp"></div><div class="xp" id="xp">⭐ 0 XP</div><button class="btn g install" id="inst">📲 Installer</button></header>
+<main id="app"></main>
+<nav id="nav"></nav>
+<script>
+const $=s=>document.querySelector(s);
+const S=(()=>{try{return JSON.parse(localStorage.cq||'{}')}catch(e){return{}}})();S.xp=S.xp||0;S.done=S.done||{};S.ex=S.ex||{};
+const save=()=>{try{localStorage.cq=JSON.stringify(S)}catch(e){}$('#xp').textContent='⭐ '+S.xp+' XP'};
+const page=h=>`<!DOCTYPE html><html><body style="font-family:sans-serif">${h}</body></html>`;
+
+/* ---------- 20 COURS ---------- */
+const COURSES=[
+["Bienvenue dans le code","Coder, c'est donner des instructions à un ordinateur. On utilise des langages : HTML (la structure), CSS (le style) et JavaScript (le comportement). Ensemble, ils forment tous les sites web !","<h1>Bonjour le monde 🌍</h1>\n<p>Mon premier programme !</p>"],
+["HTML : la structure","Une page HTML est faite de balises : <h1> pour un titre, <p> pour un paragraphe. Chaque balise s'ouvre et se ferme : <p>…</p>.","<h1>Mon titre</h1>\n<h2>Sous-titre</h2>\n<p>Un paragraphe de texte.</p>"],
+["HTML : liens et texte","<a href=\"url\"> crée un lien. <b> met en gras, <i> en italique, <br> saute une ligne.","<p>Je suis <b>fort</b> et <i>élégant</i>.<br>Nouvelle ligne !</p>\n<a href=\"https://fr.wikipedia.org\">Visiter Wikipédia</a>"],
+["HTML : listes et images","<ul> fait une liste à puces, <ol> une liste numérotée, <li> chaque élément. <img src=\"…\"> affiche une image.","<ul><li>Pomme</li><li>Mangue</li><li>Banane</li></ul>\n<ol><li>Réveil</li><li>Code</li></ol>\n<img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Ccircle cx='40' cy='40' r='36' fill='orange'/%3E%3C/svg%3E\">"],
+["CSS : les couleurs","CSS décore la page. On écrit : sélecteur { propriété: valeur; }. Exemple : color pour le texte, background pour le fond.","<style>\nh1{color:crimson;background:#ffe9a8;padding:10px}\n</style>\n<h1>Je suis stylé !</h1>"],
+["CSS : taille et espaces","padding = espace à l'intérieur, margin = espace à l'extérieur, border = bordure, border-radius = coins arrondis.","<style>\n.b{background:#6d4aff;color:#fff;padding:20px;margin:20px;border:4px solid gold;border-radius:20px;width:200px}\n</style>\n<div class=\"b\">Une boîte</div>"],
+["CSS : Flexbox","display:flex aligne les éléments côte à côte. justify-content et align-items placent le contenu.","<style>\n.f{display:flex;justify-content:space-around;align-items:center;height:150px;background:#eee}\n.f div{width:60px;height:60px;background:tomato;border-radius:50%}\n</style>\n<div class=\"f\"><div></div><div></div><div></div></div>"],
+["JavaScript : variables","Une variable est une boîte qui stocke une valeur. let age = 15; const nom = \"Awa\"; On affiche avec document.write ou console.log.","<script>\nlet nom = \"Awa\";\nconst age = 15;\ndocument.write(\"Je m'appelle \" + nom + \", j'ai \" + age + \" ans\");\n<\/script>"],
+["JavaScript : calculs et types","Types : nombre (5), texte (\"salut\"), booléen (true/false). Opérateurs : + - * / et % (reste).","<script>\nlet a = 12, b = 5;\ndocument.write(a + b, \"<br>\", a * b, \"<br>\", a % b, \"<br>\", \"Salut \" + \"toi\");\n<\/script>"],
+["JavaScript : conditions","if / else permet à un programme de décider. Comparaisons : === (égal), > , < , && (et), || (ou).","<script>\nlet note = 14;\nif (note >= 10) { document.write(\"Admis 🎉\"); }\nelse { document.write(\"Courage, réessaie !\"); }\n<\/script>"],
+["JavaScript : boucles","Une boucle répète du code. for (let i=0; i<5; i++) { … } s'exécute 5 fois.","<script>\nfor (let i = 1; i <= 5; i++) {\n  document.write(\"Tour numéro \" + i + \"<br>\");\n}\n<\/script>"],
+["JavaScript : fonctions","Une fonction est une recette réutilisable. On la crée avec function, on l'appelle avec son nom.","<script>\nfunction saluer(nom){ return \"Bonjour \" + nom + \" !\"; }\ndocument.write(saluer(\"Koffi\") + \"<br>\" + saluer(\"Aya\"));\n<\/script>"],
+["JavaScript : tableaux","Un tableau stocke plusieurs valeurs : [\"a\",\"b\"]. On lit avec tab[0] (le premier !), .length donne la taille, .push() ajoute.","<script>\nconst fruits = [\"mangue\",\"ananas\",\"coco\"];\nfruits.push(\"papaye\");\ndocument.write(fruits[0] + \" — \" + fruits.length + \" fruits<br>\");\nfruits.forEach(f => document.write(\"🍴 \" + f + \"<br>\"));\n<\/script>"],
+["JavaScript : objets","Un objet regroupe des infos : { nom: \"Awa\", age: 15 }. On lit avec objet.nom.","<script>\nconst joueur = {nom:\"Kévin\", niveau:3, vies:5};\njoueur.niveau++;\ndocument.write(joueur.nom + \" est niveau \" + joueur.niveau);\n<\/script>"],
+["Le DOM : modifier la page","Le DOM est la page vue par JavaScript. document.getElementById(\"id\") sélectionne un élément ; .textContent change son texte.","<h1 id=\"t\">Avant</h1>\n<script>\ndocument.getElementById(\"t\").textContent = \"Après ✨\";\ndocument.getElementById(\"t\").style.color = \"hotpink\";\n<\/script>"],
+["Les événements","Un événement réagit à une action : click, input… avec addEventListener.","<button id=\"b\">Clique-moi</button><p id=\"c\">0</p>\n<script>\nlet n = 0;\nb.addEventListener(\"click\", () => { n++; c.textContent = n; });\n<\/script>"],
+["Les formulaires","<input> reçoit du texte. On lit sa valeur avec .value.","<input id=\"i\" placeholder=\"Ton prénom\"><button onclick=\"r.textContent='Salut '+i.value+' 👋'\">OK</button>\n<h2 id=\"r\"></h2>"],
+["Animations CSS","@keyframes décrit une animation ; animation l'applique.","<style>\n@keyframes saute{0%,100%{transform:translateY(0)}50%{transform:translateY(-60px)}}\n.b{width:60px;height:60px;background:orange;border-radius:50%;margin:80px auto 0;animation:saute 1s infinite}\n</style>\n<div class=\"b\"></div>"],
+["Aléatoire et temps","Math.random() donne un nombre entre 0 et 1. setInterval répète une action toutes les x millisecondes.","<h1 id=\"d\">?</h1>\n<script>\nsetInterval(()=>{ d.textContent = \"🎲 \" + (Math.floor(Math.random()*6)+1); }, 700);\n<\/script>"],
+["Projet final : mini-app","On combine tout : HTML + CSS + JS. Voici une mini liste de tâches. Modifie-la pour en faire TON app !","<style>body{background:#f4f0ff}li{margin:6px}</style>\n<h2>📝 Mes tâches</h2><input id=\"t\"><button onclick=\"add()\">Ajouter</button><ul id=\"l\"></ul>\n<script>\nfunction add(){ if(!t.value)return; l.innerHTML += \"<li>✅ \"+t.value+\"</li>\"; t.value=\"\"; }\n<\/script>"]
+];
+
+/* ---------- QUIZ ---------- */
+const QUIZ=[
+["Quel langage structure une page web ?",["HTML","CSS","Python"],0],
+["Quel langage sert à styliser ?",["JavaScript","CSS","SQL"],1],
+["Quelle balise crée un paragraphe ?",["<p>","<h1>","<a>"],0],
+["Comment déclarer une variable modifiable ?",["const x","let x","print x"],1],
+["Que vaut 7 % 3 ?",["2","1","3"],1],
+["Quel est l'index du premier élément d'un tableau ?",["1","-1","0"],2],
+["Quelle boucle répète du code ?",["for","if","let"],0],
+["Quelle propriété arrondit les coins ?",["margin","border-radius","padding"],1],
+["Quel symbole compare strictement deux valeurs ?",["=","===","=>"],1],
+["Quelle balise crée un lien ?",["<link>","<a>","<url>"],1]
+];
+
+/* ---------- ENTRAÎNEMENTS ---------- */
+const EX=[
+["Affiche un titre <h1> avec le texte Salut","<h1>…</h1>",c=>/<h1[^>]*>\s*Salut/i.test(c)],
+["Crée une liste <ul> avec au moins 3 <li>","<ul>…</ul>",c=>(c.match(/<li/gi)||[]).length>=3&&/<ul/i.test(c)],
+["Colore un titre en rouge avec CSS (color:red)","<style>h1{…}</style><h1>Test</h1>",c=>/color\s*:\s*red/i.test(c)],
+["Déclare une variable let score = 10 et affiche-la","let score = …",c=>/let\s+score\s*=\s*10/.test(c)&&/document\.write|textContent|innerHTML/.test(c)],
+["Écris une boucle for qui affiche 1 à 5","for(…){…}",c=>/for\s*\(/.test(c)&&/document\.write|innerHTML|textContent/.test(c)],
+["Crée une fonction nommée doubler","function doubler(n){…}",c=>/function\s+doubler\s*\(/.test(c)],
+["Crée un bouton avec un événement click","<button>…</button>",c=>/<button/i.test(c)&&/click|onclick/i.test(c)],
+["Crée un tableau avec 3 valeurs et affiche sa longueur","const t=[…]",c=>/\[[^\]]+,[^\]]+,[^\]]+\]/.test(c)&&/\.length/.test(c)]
+];
+
+/* ---------- JEU : Chasse aux bugs ---------- */
+const BUGS=[
+[["let age = 15","if (age > 18) {","  document.write(\"Majeur\")","} else {","  document.write(\"Mineur\"","}"],4],
+[["const fruits = [\"a\",\"b\"]","for (let i=0; i<fruits.length; i++) {","  document.write(fruits[i])","","document.write(\"fini\")"],4],
+[["function carre(n){","  return n * n","}","document.write(carre(4)"],3],
+[["<ul>","  <li>Un</li>","  <li>Deux<li>","</ul>"],2],
+[["h1 {","  color: blue","  font-size: 30px;","}"],1],
+[["let x = 5;","if (x = 10) {","  document.write(\"dix\");","}"],1],
+[["const nom = \"Awa\";","nom = \"Bintou\";","document.write(nom);"],1],
+[["<a href=\"x.html>Lien</a>"],0]
+];
+
+/* ---------- UI ---------- */
+const TABS=[["home","🏠","Accueil"],["courses","📚","Cours"],["play","🧪","Tableau"],["train","💪","Entraîn."],["quiz","❓","Quiz"],["game","🎮","Jeu"]];
+$('#nav').innerHTML=TABS.map(t=>`<button data-t="${t[0]}"><span>${t[1]}</span>${t[2]}</button>`).join('');
+$('#nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)};
+let cur='home';
+function go(t,a){cur=t;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));R[t](a);scrollTo(0,0)}
+const nDone=()=>Object.keys(S.done).length;
+const R={
+home(){const p=Math.round(nDone()/20*100);$('#app').innerHTML=`<div class="hero"><h1>Deviens un(e) pro du code 🚀</h1><p>20 cours, un tableau de code libre, des défis, un jeu et des quiz. Gagne des XP à chaque étape !</p><div class="bar"><i style="width:${p}%"></i></div><p>${nDone()}/20 cours terminés (${p}%)</p><button class="btn g" onclick="go('courses')">▶ Continuer</button></div>
+<div class="grid">${TABS.slice(1).map(t=>`<div class="card" onclick="go('${t[0]}')"><h2>${t[1]} ${t[2]}</h2><p>${{courses:'20 leçons pas à pas, de HTML à JavaScript.',play:'Écris ton code et vois le résultat en direct.',train:'8 exercices corrigés automatiquement.',quiz:'Teste tes connaissances.',game:'Chasse aux bugs : trouve l\'erreur !'}[t[0]]}</p></div>`).join('')}</div>`},
+courses(){$('#app').innerHTML=`<h1>📚 20 cours</h1><div class="grid">${COURSES.map((c,i)=>`<div class="card ${S.done[i]?'done':''}" onclick="go('lesson',${i})"><span class="n">${S.done[i]?'✓':i+1}</span><h3 style="margin-top:8px">${c[0]}</h3></div>`).join('')}</div>`},
+lesson(i){const c=COURSES[i];$('#app').innerHTML=`<button class="btn o" onclick="go('courses')">← Cours</button><h1>${i+1}. ${c[0]}</h1><p>${c[1].replace(/</g,'&lt;')}</p><h3 class="tag">Exemple</h3><pre>${c[2].replace(/</g,'&lt;')}</pre><iframe sandbox="allow-scripts" srcdoc="${page(c[2]).replace(/"/g,'&quot;')}"></iframe><div class="row" style="margin-top:10px"><button class="btn" onclick="tryIt(${i})">✏️ Modifier dans le tableau</button><button class="btn g" onclick="finish(${i})">${S.done[i]?'✓ Terminé':'Terminer (+20 XP)'}</button>${i<19?`<button class="btn o" onclick="go('lesson',${i+1})">Suivant →</button>`:''}</div>`},
+play(code){code=typeof code==='string'?code:(S.pg||'<h1 style="color:purple">Salut !</h1>\n<script>\n  document.write("Mon premier code 😎");\n<\/script>');$('#app').innerHTML=`<h1>🧪 Tableau de code libre</h1><p>Tape du HTML, CSS et JavaScript : le résultat s'affiche en direct.</p><textarea id="ed" spellcheck="false">${code.replace(/</g,'&lt;')}</textarea><div class="row"><button class="btn g" onclick="run()">▶ Lancer</button><button class="btn o" onclick="ed.value='';run()">🗑 Vider</button></div><iframe id="out" sandbox="allow-scripts"></iframe>`;ed.oninput=()=>{clearTimeout(window.tm);window.tm=setTimeout(run,500)};run()},
+train(){$('#app').innerHTML=`<h1>💪 Entraînements</h1>${EX.map((x,i)=>`<div class="card" style="cursor:default;margin:10px 0"><span class="n">${S.ex[i]?'✓':i+1}</span> <b>${x[0]}</b><textarea id="e${i}" style="min-height:90px;margin-top:8px">${x[1].replace(/</g,'&lt;')}</textarea><button class="btn g" onclick="chk(${i})">Vérifier</button><span id="m${i}"></span></div>`).join('')}`},
+quiz(){let q=0,sc=0;const show=()=>{if(q>=QUIZ.length){S.xp+=sc*5;save();$('#app').innerHTML=`<h1>🏁 Score : ${sc}/${QUIZ.length}</h1><p>+${sc*5} XP gagnés ${sc>=8?'🏆 Bravo champion !':'💪 Continue à t\'entraîner !'}</p><button class="btn" onclick="go('quiz')">Rejouer</button>`;return}
+const z=QUIZ[q];$('#app').innerHTML=`<p>Question ${q+1}/${QUIZ.length}</p><h2>${z[0]}</h2>${z[1].map((o,i)=>`<button class="opt" data-i="${i}">${o.replace(/</g,'&lt;')}</button>`).join('')}`;
+document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const g=+b.dataset.i;document.querySelectorAll('.opt').forEach(x=>{x.disabled=1;if(+x.dataset.i===z[2])x.classList.add('ok')});if(g===z[2])sc++;else b.classList.add('ko');setTimeout(()=>{q++;show()},900)})};show()},
+game(){let r=0,lives=3,pts=0,order=[...BUGS].sort(()=>Math.random()-.5);const show=()=>{if(r>=order.length||lives<=0){S.xp+=pts;save();$('#app').innerHTML=`<h1>🎮 Fin ! ${pts} points</h1><p>${lives>0?'Tu as tout trouvé, chasseur de bugs 🐞🏆':'Plus de vies 💔'} (+${pts} XP)</p><button class="btn" onclick="go('game')">Rejouer</button>`;return}
+const b=order[r];$('#app').innerHTML=`<h1>🐞 Chasse aux bugs</h1><p>${'❤️'.repeat(lives)} — ${pts} pts — Clique sur la ligne qui contient l'erreur !</p><div id="cd">${b[0].map((l,i)=>`<div class="code" data-i="${i}">${l.replace(/</g,'&lt;')||'&nbsp;'}</div>`).join('')}</div><div id="gm"></div>`;
+document.querySelectorAll('.code').forEach(d=>d.onclick=()=>{const ok=+d.dataset.i===b[1];document.querySelectorAll('.code').forEach(x=>x.onclick=null);d.style.borderColor=ok?'var(--ac)':'var(--er)';if(!ok)document.querySelector(`.code[data-i="${b[1]}"]`).style.borderColor='var(--ac)';if(ok)pts+=10;else lives--;gm.innerHTML=`<div class="msg ${ok?'ok':'ko'}">${ok?'✅ Bien vu ! +10':'❌ Raté, le bug était ici.'}</div>`;setTimeout(()=>{r++;show()},1300)})};show()}
+};
+function tryIt(i){S.pg=COURSES[i][2];go('play',S.pg)}
+function finish(i){if(!S.done[i]){S.done[i]=1;S.xp+=20;save()}go('lesson',i)}
+function run(){S.pg=ed.value;save();out.srcdoc=page(ed.value)}
+function chk(i){const v=$('#e'+i).value,ok=EX[i][2](v);if(ok&&!S.ex[i]){S.ex[i]=1;S.xp+=15;save()}$('#m'+i).innerHTML=`<span class="msg ${ok?'ok':'ko'}" style="margin-left:8px">${ok?'✅ Correct ! +15 XP':'❌ Pas encore, relis la consigne'}</span>`}
+let dp;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('#inst').style.display='block'});
+$('#inst').onclick=async()=>{if(dp){dp.prompt();dp=null;$('#inst').style.display='none'}};
+if(/iphone|ipad/i.test(navigator.userAgent)&&!navigator.standalone){$('#inst').style.display='block';$('#inst').onclick=()=>alert('Sur iPhone : touche Partager puis « Sur l\'écran d\'accueil ».')}
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+save();go('home');
+</script></body></html>
